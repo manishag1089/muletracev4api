@@ -1,11 +1,13 @@
-# Why the API is ~5ms and the engine replay is ~14µs — and why that's fine
+# Why the API is ~5ms and the engine replay is ~17-23µs — and why that's fine
 
 Two honest numbers, two different things:
 
-**14.15 µs** (intercept_engine_v4.py) is pure in-process Python decision
-logic, applied to a pre-loaded numpy array, in a tight loop, with no
-network, no serialization, no process boundary. It answers: "how much CPU
-does the DECISION LOGIC cost once you already have the risk score?"
+**~17-23 µs** (the full 2.14M-transaction replay reported in the
+methodology dossier) is pure in-process Python: scoring + the dual-path
+decision logic, applied to a pre-loaded numpy array, in a tight loop, with
+no network, no serialization, no process boundary. It answers: "how much
+CPU does scoring + the decision logic cost once the feature vector is
+already in memory?"
 
 **~5 ms p50** (this API) is a full HTTP request: TCP handshake overhead
 (amortized by keep-alive), JSON serialization of a 36-field payload,
@@ -26,7 +28,7 @@ it depends on the integration pattern:
 
 3. **In-process embedding** (the switch's own service imports the model
    directly — a Python/Java/Go inference library call, no HTTP): would
-   approach the 14 µs number, because there's no network hop. This is
+   approach the ~17-23 µs number, because there's no network hop. This is
    what a Tier-1 bank's engineering team would build for the debit-path
    hot loop; the REST API here is the integration layer for everyone else
    (fraud ops dashboards, batch review queues, smaller institutions

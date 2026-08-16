@@ -6,6 +6,13 @@ tier — never account numbers, names, or transaction data.** A cross-bank
 match is a trigger to open a lawful-basis follow-up, not an automatic
 data disclosure.
 
+This module is **optional** in the merged MuleTrace / Fraud Shield AI API
+— the core sender-side, dual-path engine in `main.py` runs for one bank
+alone with the `consortium` field omitted entirely. It exists specifically
+to catch what a single-bank model cannot see by construction: a clean
+sender paying a payee another bank already knows is bad. Treat it as a
+Phase-2 upgrade a bank opts into, not a Phase-1 dependency.
+
 ## Why these specific design choices
 
 **HMAC, not plain SHA-256.** A PAN follows a fixed, guessable format —
@@ -69,7 +76,12 @@ account. Get that opinion before this goes anywhere near production.
 
 | Endpoint | Purpose |
 |---|---|
-| `POST /v1/decide` (extended) | Optional `consortium` field: checks hashes against the ledger and can escalate ALLOW→STEP_UP on a cross-bank hit; auto-writes hashes to the ledger on BLOCK |
+| `POST /v1/decide` (extended) | Optional `consortium` field: checks hashes against the ledger and can escalate ALLOW→STEP_UP on a cross-bank hit; auto-writes hashes to the ledger when a transaction resolves to INTERCEPT on a confirmed mule (never on a protected victim) |
 | `POST /v1/consortium/check` | Pure query — any other bank flagged these hashes? |
 | `GET /v1/consortium/ledger` | Full hash-only chain |
 | `GET /v1/consortium/verify` | Tamper-evidence check |
+
+See `consortium_demo.py` for a runnable walkthrough and
+`tests/test_consortium.py` for the automated version of the same
+scenario (Bank A flags a mule, Bank B's own model alone would allow the
+same identity, the ledger match escalates it to STEP_UP).

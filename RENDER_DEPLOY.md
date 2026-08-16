@@ -16,10 +16,11 @@ Streamlit app already has, so this will feel familiar.
 1. github.com → **New repository** → name it `muletrace-api` → **Public**
    (Render's free tier can deploy private repos too, but public is simplest)
    → **Create repository**
-2. **Add file → Upload files** → drag in everything from this `api/` folder:
-   `main.py`, `requirements.txt`, `Dockerfile`, `README.md`, and the whole
-   `model/` folder (drag the folder itself so it uploads as `model/...`,
-   same trick as the Streamlit `data/` folder before) → Commit
+2. **Add file → Upload files** → drag in everything from this repo:
+   `main.py`, `auth.py`, `storage.py`, `hash_ledger.py`, `features.py`,
+   `requirements.txt`, `Dockerfile`, `README.md`, and the whole `model/`
+   folder (drag the folder itself so it uploads as `model/...`, same
+   trick as the Streamlit `data/` folder before) → Commit
 
 ## Step 2 — Create the Render service (5 min)
 1. Go to **render.com** → **Get Started** → sign up (GitHub sign-in is
@@ -46,7 +47,12 @@ https://muletrace-api.onrender.com
 ```bash
 curl https://muletrace-api.onrender.com/health
 ```
-Expect: `{"status":"ok","model_version":"v4.0.0","features_loaded":36}`
+Expect: `{"status":"ok","model_version":"2.0.0","features_loaded":37,"model":"MuleTrace / Fraud Shield AI (sender-side, multi-rail, dual-path)"}`
+
+Before sending any real-looking data, set `MULETRACE_API_KEY` in Render's
+**Environment** tab and re-deploy — every endpoint except `/health` will
+then require a matching `X-API-Key` header (see the Authentication note
+below).
 
 First call after any idle period takes ~30-60s (cold start) — that's
 normal, not a failure. Interactive API docs are auto-generated at
@@ -59,15 +65,19 @@ In your Streamlit app → **Alert Queue → 🔴 Live API Feed** tab → set
 the `/docs` page's "Try it out" button) and refresh the feed.
 
 ## Honest limits of the free tier for this project
-- **Disk is ephemeral.** `flagged_decisions.jsonl` is wiped every time the
-  service spins down and restarts after 15 minutes idle. Great for a
-  live demo in one sitting; not a permanent audit log. A real deployment
-  needs a database — swap `_append_log`/`_read_log` in `main.py` for
-  writes to Postgres (Render's managed Postgres is a few clicks away,
-  ~$7/mo after its own 30-day free trial) or any managed DB.
-- **No authentication.** Anyone with the URL can call `/v1/decide`. Fine
-  for a capstone demo; add an API-key header check before anything real
-  touches this.
+- **Disk is ephemeral.** `data/alerts.db` (SQLite) and
+  `data/consortium_ledger.jsonl` are wiped every time the service spins
+  down and restarts after 15 minutes idle. Fine for a live demo in one
+  sitting; not a permanent audit log. A real deployment needs a
+  client-server database (Postgres) — see `PRODUCTION_READINESS.md` item 4
+  and 8. Render's managed Postgres is a few clicks away, ~$7/mo after its
+  own 30-day free trial.
+- **Authentication is a single shared key, not per-caller credentials.**
+  Set `MULETRACE_API_KEY` (see Step 4) so the URL alone isn't enough to
+  call `/v1/decide` — but every caller shares one key, so revoking access
+  for one integration means rotating the key for everyone. Fine for a
+  demo or a single design-partner pilot; not for multiple banks sharing
+  one deployment. See `PRODUCTION_READINESS.md` item 5.
 - **750 free hours/month, shared across everything in your Render
   workspace.** A demo used for a few hours around your presentation
   won't come close to the cap.

@@ -4,6 +4,9 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY main.py .
 COPY hash_ledger.py .
+COPY auth.py .
+COPY storage.py .
+COPY features.py .
 COPY model/ ./model/
 EXPOSE 8080
 # Render (and most PaaS hosts) inject a PORT env var the container must bind
