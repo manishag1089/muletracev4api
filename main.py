@@ -65,6 +65,7 @@ from typing import Optional
 import joblib
 import numpy as np
 from fastapi import APIRouter, Depends, FastAPI, HTTPException
+from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 
 import hash_ledger
@@ -314,6 +315,14 @@ def _log_alert(txn_id, decision, reason, threat, protect, risk, sender: SenderFe
 
 
 # ── endpoints ───────────────────────────────────────────────────────────
+@app.get("/", include_in_schema=False)
+def root():
+    """No API functionality lives at the bare root — this exists purely
+    so a human pasting the deployed URL into a browser lands somewhere
+    useful (the interactive docs) instead of a bare 404."""
+    return RedirectResponse(url="/docs")
+
+
 @app.get("/health")
 def health():
     return {"status": "ok", "model_version": "2.0.0", "features_loaded": len(FEATURES),
