@@ -37,7 +37,8 @@ Streamlit app already has, so this will feel familiar.
 ## Step 3 — Wait for the build (2-4 min)
 Render streams the build log live. First build installs FastAPI, XGBoost,
 and scikit-learn — slower than a pure-Python build, but well within the
-free tier's limits. When it says **"Live"**, your API is at:
+free tier's limits (see the troubleshooting note below if this step
+fails). When it says **"Live"**, your API is at:
 ```
 https://muletrace-api.onrender.com
 ```
@@ -63,6 +64,31 @@ In your Streamlit app → **Alert Queue → 🔴 Live API Feed** tab → set
 **Source** to "HTTP — GET /v1/alerts" → paste your Render URL into
 **API base URL**. POST a few `/v1/decide` calls (via `curl`, Postman, or
 the `/docs` page's "Try it out" button) and refresh the feed.
+
+## Troubleshooting: "pip install -r requirements.txt" fails during the build
+
+If Render's build log ends with something like:
+```
+error: failed to solve: process "/bin/sh -c pip install --no-cache-dir -r requirements.txt" did not complete successfully: exit code: 1
+```
+this is almost always **not** a bug in this code — it's the official
+`xgboost` package on PyPI being unexpectedly huge. Its "universal" wheel
+bundles NVIDIA GPU (CUDA/NCCL) support that a CPU-only deployment like
+this never uses: recent versions (2.1 and up) pull in a separate
+`nvidia-nccl-cu12`/`cu13` package that alone is **~340 MB**, on top of the
+already 100–300 MB xgboost wheel itself. On Render's free-tier build
+environment, that combined download/unpack routinely blows past the
+available disk or memory and pip exits with code 1 — with no clearer
+error than the one above.
+
+**The fix (already applied in `requirements.txt`):** install
+[`xgboost-cpu`](https://pypi.org/project/xgboost-cpu/) instead of
+`xgboost`. It's the official CPU-only build from the same project — same
+`import xgboost`, same API, fully compatible with the trained model
+bundle here (verified against the full test suite) — but its wheel is
+**~6 MB** instead of hundreds. If you ever see this failure again after
+editing `requirements.txt`, check first whether something reintroduced a
+plain `xgboost` dependency instead of `xgboost-cpu`.
 
 ## Honest limits of the free tier for this project
 - **Disk is ephemeral.** `data/alerts.db` (SQLite) and
