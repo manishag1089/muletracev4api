@@ -1,0 +1,62 @@
+[
+  {
+    "feature": "session_ms_mean",
+    "importance": 0.3529
+  },
+  {
+    "feature": "is_high_value",
+    "importance": 0.1786
+  },
+  {
+    "feature": "binding_reset_ratio",
+    "importance": 0.1484
+  },
+  {
+    "feature": "amount",
+    "importance": 0.1113
+  },
+  {
+    "feature": "scam_call_before",
+    "importance": 0.0354
+  },
+  {
+    "feature": "amount_mean",
+    "importance": 0.0246
+  },
+  {
+    "feature": "session_ms",
+    "importance": 0.019
+  },
+  {
+    "feature": "hour",
+    "importance": 0.0161
+  },
+  {
+    "feature": "night_ratio",
+    "importance": 0.0136
+  },
+  {
+    "feature": "flow_push",
+    "importance": 0.0136
+  },
+  {
+    "feature": "sim_age_days",
+    "importance": 0.0133
+  },
+  {
+    "feature": "paste_flag",
+    "importance": 0.0124
+  },
+  {
+    "feature": "structuring_ratio",
+    "importance": 0.0087
+  },
+  {
+    "feature": "in_hotspot",
+    "importance": 0.0085
+  },
+  {
+    "feature": "hesitation_score",
+    "importance": 0.0079
+  }
+]

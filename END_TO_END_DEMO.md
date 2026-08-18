@@ -43,13 +43,17 @@ curl -X PATCH http://localhost:8080/v1/alerts/1 \
 ```
 
 ## 4. Point the dashboard at it
-- **Same host / local demo:** point `MULETRACE_DB_PATH` (API) and the
-  dashboard's data source at the same file, or
-- **Different hosts:** in the dashboard's Alert Queue → Live API Feed
-  tab, switch the source to "HTTP — GET /v1/alerts" and enter the API's
-  public URL. (The Streamlit dashboard prototype currently reads the
-  older JSONL log format — see `PRODUCTION_READINESS.md` item 4 for the
-  work needed to point it at the new `/v1/alerts` schema.)
+```bash
+cd dashboard
+pip install -r requirements.txt
+streamlit run streamlit_app.py
+```
+Sidebar → **Alert Queue → 🔴 Live API Feed** tab. The **API base URL**
+field is pre-filled with the deployed Render URL (see `DEFAULT_API_URL`
+in `dashboard/streamlit_app.py`) — point it at `http://localhost:8080`
+instead for a fully local run. If `MULETRACE_API_KEY` is set on the API,
+paste the same value into the **API key** field next to it. See
+`STREAMLIT_DEPLOY.md` for deploying this dashboard itself to a public URL.
 
 ## 5. Optional: the cross-bank consortium layer
 ```bash

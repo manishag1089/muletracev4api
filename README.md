@@ -85,6 +85,12 @@ not validated on real transaction data. `PRODUCTION_READINESS.md` lists
 exactly what's missing and why, so it's easy to hand to a bank's
 engineering team for evaluation.
 
+## Dashboard
+`dashboard/streamlit_app.py` is the analyst-facing console (Overview,
+Alert Queue with a live feed from `/v1/alerts`, Threat Analysis, Model
+Performance). Run it locally with `streamlit run dashboard/streamlit_app.py`,
+or deploy it publicly — see `STREAMLIT_DEPLOY.md`.
+
 ## Deploying to a public host (Render — free tier)
 See `RENDER_DEPLOY.md`.
 

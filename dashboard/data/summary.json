@@ -1,0 +1,84 @@
+{
+  "metrics": {
+    "model": "PaySentry-IN v1 (sender-side, UPI-native, dual-path)",
+    "dataset": {
+      "transactions": 2144545,
+      "suspicious": 28017,
+      "suspicious_pct": 1.306,
+      "test_transactions": 643364
+    },
+    "risk_model_calibrated": {
+      "auc_roc": 0.9951,
+      "average_precision": 0.9842,
+      "precision_at_0.5": 0.9684,
+      "recall_at_0.5": 0.981,
+      "f1": 0.9746,
+      "precision_at_real_prevalence_0.3pct": 0.8745
+    },
+    "dual_path_recall": {
+      "mule_sender_recall": 0.9826,
+      "victim_sender_recall": 0.9643,
+      "note": "the architectural claim: ONE sender-side model catches BOTH the launderer and the coerced victim"
+    },
+    "threat_attribution_head": {
+      "accuracy": 0.9993,
+      "note": "classifies each caught fraud as mule_structuring vs victim_coercion \u2192 enables differentiated response (BLOCK vs STEP_UP+protect)"
+    },
+    "rails": [
+      "UPI",
+      "IMPS",
+      "NEFT",
+      "RTGS"
+    ],
+    "data_realism_note": "Multi-rail (UPI + IMPS/NEFT/RTGS). Rail is a model feature; UPI-only signals (SIM-binding, collect-request) are null-safe on bank rails. Dataset hardened with behavioural overlap + large legit bank-rail payments so metrics are strong-but-credible. All figures synthetic upper bounds \u2014 see eda_summary.txt."
+  },
+  "interception": {
+    "model": "Fraud Shield AI \u2014 sender-side multi-rail interception replay",
+    "transactions": 2144545,
+    "rails": [
+      "UPI",
+      "IMPS",
+      "NEFT",
+      "RTGS"
+    ],
+    "suspicious_value_total_cr": 79.48,
+    "suspicious_value_caught_pct": 99.05,
+    "suspicious_value_prevented_pct": 97.31,
+    "benign_friction_pct": 0.02,
+    "decision_mix": {
+      "ALLOW": 2115760,
+      "FLAG": 1911,
+      "STEP_UP": 8058,
+      "INTERCEPT": 18816
+    },
+    "by_rail": {
+      "UPI": {
+        "transactions": 1616710,
+        "suspicious_caught_pct": 99.21,
+        "avg_amount": 6930
+      },
+      "IMPS": {
+        "transactions": 299988,
+        "suspicious_caught_pct": 98.78,
+        "avg_amount": 23770
+      },
+      "NEFT": {
+        "transactions": 185995,
+        "suspicious_caught_pct": 98.54,
+        "avg_amount": 48600
+      },
+      "RTGS": {
+        "transactions": 41852,
+        "suspicious_caught_pct": 99.45,
+        "avg_amount": 242845
+      }
+    },
+    "by_threat_path": {
+      "mule_caught_pct": 99.17,
+      "victim_caught_pct": 98.51,
+      "victims_protected_not_blocked": 2385,
+      "victims_hard_intercepted": 2
+    },
+    "latency_us_per_decision": 23.28
+  }
+}
